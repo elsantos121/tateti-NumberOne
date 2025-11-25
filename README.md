@@ -1,87 +1,143 @@
 
-   # Number One - UPC - Capilla del Monte
+# Ta-Te-Ti 5x5 - Number One
 
-   ## Autores
+## Autores
 
-   - **Santiago Luna**
-   - **Martin Sanchez** 
-   - **Nicolas Fernandez**
-   - **Ivo Guiliano Capetto**
-   - **Joaquin Grosso**
-   ---
+- **Santiago Luna**
+- **Martin Sanchez** 
+- **Nicolas Fernandez**
+- **Ivo Guiliano Capetto**
+- **Joaquin Grosso**
 
-   ## Descripción del Proyecto
+---
 
-   Este repositorio contiene el servidor y la lógica de IA para un juego de Ta-Te-Ti (tic-tac-toe). El proyecto fue extendido para soportar tablero 5x5 donde la condición de victoria es formar 4 en línea.
+## Descripción del Proyecto
 
-   En esta rama se incorporó una re-implementación del "Bot2" para hacerlo mucho más robusto: detección de amenazas, bloqueo preventivo, y búsqueda Minimax con poda alfa-beta.
+Este repositorio contiene el servidor y la lógica de IA para un juego de Ta-Te-Ti (tic-tac-toe) en un tablero **5x5**. El objetivo es formar **4 fichas en línea** (horizontal, vertical o diagonal) para ganar.
 
-   ---
+El proyecto implementa una IA fuerte basada en el algoritmo **Minimax con poda alfa-beta**, capaz de evaluar movimientos estratégicos y tomar decisiones óptimas contra jugadores humanos o máquina.
 
-   ## Novedades principales (últimos cambios)
+---
 
-   - Re-implementación de `utils/tateti5x5.js` para el Bot2.
-   - Detección de amenazas inmediatas (3 en línea + 1 vacío) y bloqueo prioritario.
-   - Detección de amenazas potenciales (2 en línea + 2 vacios) y bloqueo preventivo.
-   - Prevención de doble-amenaza: se evalua que bloqueo genera menos victorias inmediatas al rival.
-   - Minimax con poda alfa-beta para toma de decisiones cuando no hay amenazas inmediatas.
-   - Heuristica de evaluación mejorada (prioriza centro, formar 2/3 en linea y bloquear al rival).
+## Características principales
 
-   ---
+- **Tablero 5x5**: Mayor complejidad y estrategia que el 3x3 tradicional.
+- **IA con Minimax**: Búsqueda exhaustiva de movimientos con poda alfa-beta para optimizar el rendimiento.
+- **Evaluación heurística**: Puntuación basada en la cantidad de fichas alineadas y posiciones de defensa.
+- **Servidor Express.js**: API REST con endpoints para consultar movimientos y verificar ganador.
+- **Suite de tests**: Cobertura de casos principales con Jest.
 
-   ## Archivos y funciones clave
+---
 
-   - `utils/tateti5x5.js` — Nueva implementación del Bot2 y utilidades.
-     - `LINEAS_4` — Todas las combinaciones de 4 casilleros que forman lineas posibles en 5x5.
-     - `detectarAmenazasInmediatas(tablero, simbolo)` — retorna posiciones que completarian 4 en linea para `simbolo`.
-     - `detectarAmenazasPotenciales(tablero, simbolo)` — posiciones en lineas con 2 fichas del `simbolo` y 2 vacios.
-     - `contarVictoriasInmediatas(tablero, simbolo)` — cuenta victorias inminentes.
-     - `victoriasRivalDespuesDe(tablero, pos, simboloIA)` — simula un movimiento y cuenta victorias del rival.
-     - `obtenerMejorMovimiento(tablero, profundidadMaxima = 4)` — devuelve el indice (0-24) del mejor movimiento.
-     - `evaluarTablero(tab)` — heuristica usada por Minimax.
+## Cómo ejecutar
 
-   - `utils/tateti3x3.js` — bot para tablero 3x3 (sin cambios mayores).
-   - `__tests__/tateti5x5_tests` — tests de integracion/ unidad para tateti 5x5.
+### 1. Instalar dependencias
 
-   ---
+```powershell
+npm install
+```
 
-   ## Flujo de decisión del Bot (resumen)
+### 2. Ejecutar los tests
 
-   1. Si es el primer movimiento: tomar centro (posicion 12) si está libre, sino una esquina.
-   2. Jugar victoria inmediata propia si existe (completar 4 en línea).
-   3. Bloquear victorias inmediatas del rival (3 fichas + 1 vacío). Evaluar doble-amenaza al seleccionar el bloqueo.
-   4. Bloquear amenazas potenciales (rival con 2 fichas en una línea y 2 vacios) escogiendo la posición que minimice victorias inmediatas post-bloqueo.
-   5. Si ninguna amenaza aplica, ejecutar Minimax con poda alfa-beta hasta la profundidad configurada y seleccionar el movimiento con mejor evaluación heuristica.
+```powershell
+npm test
+```
 
-   ---
+Esto ejecutará la suite completa de tests en `tateti.test.js` verificando:
+- Detección correcta del jugador actual
+- Ganador en filas, columnas y diagonales
+- Validez de movimientos de la IA
 
+### 3. Iniciar el servidor
 
-   ## Cómo ejecutar
+```powershell
+npm start
+```
 
-   1. Instalar dependencias:
+O manualmente:
 
-   ```powershell
-   npm install
-   ```
+```powershell
+node tateti5x5.js
+```
 
-   2. Ejecutar tests:
+El servidor escucha en `http://localhost:3001`
 
-   ```powershell
-   npm test
-   ```
+---
 
-   3. Iniciar el servidor (opcional):
+## API Endpoints
 
-   ```powershell
-   node utils/tateti5x5.js
-   ```
+### GET `/`
+Verifica que el servidor esté funcionando.
 
-   - Endpoint disponible: `GET /move?board=[...]` donde `board` es un array JSON de 25 valores (0=vacío, 1=X, 2=O). El servidor retorna `{ movimiento: <indice> }`.
+**Respuesta:**
+```json
+"Servidor Ta-Te-Ti 5x5 con IA fuerte funcionando ✔️"
+```
 
-   ---
+### GET `/check`
+Verifica el estado del juego.
 
-   ## Resultados de pruebas
+**Parámetros:**
+- `board` (string): Array JSON de 25 valores (0=vacío, 1=X, 2=O)
 
-   - Suite completa: 5 test suites, 30 tests — todos pasados en el entorno donde se implementaron los cambios.
+**Respuesta:**
+```json
+{ "ganador": 1 }
+```
 
-   ---
+### GET/POST `/move`
+Obtiene el mejor movimiento de la IA.
+
+**Parámetros (GET):**
+- `board` (string): Array JSON de 25 valores
+- `player` (opcional, int): 1 o 2 (si no se especifica, se detecta automáticamente)
+
+**Body (POST):**
+```json
+{ "board": [...], "player": 1 }
+```
+
+**Respuesta:**
+```json
+{ "movimiento": 12 }
+```
+
+---
+
+## Estructura del código
+
+- **`tateti5x5.js`**: Servidor Express y lógica de IA (Minimax, evaluación de tablero).
+- **`tateti.test.js`**: Tests unitarios con Jest.
+- **`package.json`**: Dependencias y scripts.
+- **`Dockerfile`**: Configuración para ejecutar en contenedor.
+
+---
+
+## Algoritmo de decisión
+
+1. **Minimax con poda alfa-beta**: Explora el árbol de juego hasta profundidad 5.
+2. **Evaluación de líneas**: Puntúa combinaciones potenciales de 4 fichas.
+3. **Detección de ganador**: Verifica filas, columnas y diagonales para encontrar 4 en raya.
+4. **Toma de decisión**: Selecciona el movimiento con la puntuación más alta.
+
+---
+
+## Requisitos
+
+- **Node.js** v14+
+- **npm** o **yarn**
+
+---
+
+## Despliegue con Docker
+
+```powershell
+docker build -t tateti-numberone .
+docker run -p 3001:3001 tateti-numberone
+```
+
+---
+
+## Licencia
+
+Proyecto educativo - Universidad Provincial de Córdoba (UPC)
